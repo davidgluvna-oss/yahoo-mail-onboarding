@@ -402,7 +402,25 @@ var emailsByCategory={
   newsletters:[{s:"Morning Brew ☕",sub:"Tuesday's top stories",pre:"Good morning! Here's what you need to know: The Fed...",c:"#FFFBEB",ci:"M",t:"6:00 AM"},{s:"The Hustle",sub:"Big Tech's next move",pre:"Why every major tech company is betting on this...",c:"#F0FDF4",ci:"H",t:"6:30 AM"}]
 };
 
-function vib(p){try{if(navigator.vibrate)navigator.vibrate(p);}catch(e){}}
+function vib(p){
+  try{
+    if(navigator.vibrate){navigator.vibrate(p);return;}
+    // iOS haptic fallback: use input element selection change to trigger taptic
+    if(/iPhone|iPad/.test(navigator.userAgent)){
+      if(!window._hapticEl){
+        var s=document.createElement('select');
+        s.style.cssText='position:fixed;top:-100px;left:-100px;opacity:0;pointer-events:none;font-size:1px;';
+        s.innerHTML='<option></option><option>.</option>';
+        document.body.appendChild(s);
+        window._hapticEl=s;
+      }
+      var el=window._hapticEl;
+      el.selectedIndex=el.selectedIndex?0:1;
+      el.focus();
+      el.blur();
+    }
+  }catch(e){}
+}
 function sound(t){
   try{
     var ctx=new(window.AudioContext||window.webkitAudioContext)();
