@@ -1,0 +1,4 @@
+.DS_Store
+generate_icons.py
+build_pwa.py
+*.pyc

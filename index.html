@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Yahoo Mail</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Yahoo Mail">
+<meta name="theme-color" content="#7C3AED">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+.wrap{width:100%;max-width:430px;margin:0 auto;font-family:'Inter',sans-serif;height:100dvh;position:relative;}
+.restart-btn{display:none;}
+.phone{width:100%;height:100%;background:#fff;overflow:hidden;position:relative;}
+.screen{display:none;width:100%;height:100%;flex-direction:column;align-items:center;position:absolute;top:0;left:0;background:#fff;overflow:hidden;}
+.screen.active{display:flex;}
+
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+@keyframes bIn{0%{transform:scale(0.3);opacity:0;}65%{transform:scale(1.15);}100%{transform:scale(1);opacity:1;}}
+@keyframes pop{0%{transform:scale(1);}40%{transform:scale(1.22);}100%{transform:scale(1);}}
+@keyframes shimmer{0%{background-position:-200% center;}100%{background-position:200% center;}}
+@keyframes celebrate{0%{transform:scale(1);}20%{transform:scale(1.18) rotate(-4deg);}50%{transform:scale(1.1) rotate(3deg);}100%{transform:scale(1) rotate(0deg);}}
+@keyframes confF{0%{transform:translateY(-10px) rotate(0deg);opacity:1;}100%{transform:translateY(300px) rotate(720deg);opacity:0;}}
+@keyframes dotPulse{0%,80%,100%{transform:scale(0.6);opacity:0.3;}40%{transform:scale(1);opacity:1;}}
+@keyframes stagger{0%{opacity:0;transform:translateY(16px);}100%{opacity:1;transform:translateY(0);}}
+@keyframes checkDraw{0%{stroke-dashoffset:40;}100%{stroke-dashoffset:0;}}
+@keyframes ringPop{0%{transform:scale(0.5);opacity:1;}100%{transform:scale(2.2);opacity:0;}}
+@keyframes floatCheck{0%{transform:translateY(0) scale(1);opacity:1;}100%{transform:translateY(-50px) scale(1.3);opacity:0;}}
+@keyframes progressPop{0%{transform:scaleY(1);}50%{transform:scaleY(1.6);}100%{transform:scaleY(1);}}
+@keyframes buildIn{from{opacity:0;transform:translateX(16px);}to{opacity:1;transform:translateX(0);}}
+
+.prog-zone{width:100%;padding:52px 24px 0;flex-shrink:0;}
+.prog-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.prog-msg{font-size:11px;font-weight:700;color:#6D28D9;transition:opacity 0.2s;}
+.prog-track{width:100%;height:10px;background:#F3F0FF;border-radius:99px;overflow:visible;position:relative;}
+.prog-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#7C3AED,#A78BFA,#7C3AED);background-size:200% auto;animation:shimmer 2s linear infinite;transition:width 0.6s cubic-bezier(.4,0,.2,1);position:relative;}
+.prog-dot{width:14px;height:14px;background:#7C3AED;border:2.5px solid #fff;border-radius:50%;position:absolute;right:-7px;top:50%;transform:translateY(-50%);box-shadow:0 0 0 3px rgba(124,58,237,0.2);transition:right 0.6s cubic-bezier(.4,0,.2,1);}
+
+.inner{width:100%;padding:20px 24px 0;flex:1;display:flex;flex-direction:column;align-items:center;overflow-y:auto;}
+.yahoo-hdr{font-size:13px;font-weight:800;color:#6D28D9;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;animation:stagger 0.4s ease 0.1s both;}
+.mascot{font-size:64px;line-height:1;text-align:center;margin-bottom:6px;}
+.stitle{font-size:24px;font-weight:900;color:#111;text-align:center;line-height:1.2;margin-bottom:8px;}
+.ssub{font-size:14px;color:#777;text-align:center;line-height:1.5;margin-bottom:18px;}
+
+.gbtn{width:100%;padding:17px;background:#7C3AED;color:#fff;border:none;border-radius:18px;font-family:'Inter',sans-serif;font-size:16px;font-weight:800;cursor:pointer;position:relative;overflow:hidden;transition:transform 0.12s,box-shadow 0.12s,opacity 0.2s;box-shadow:0 6px 0 #5B21B6;margin-top:auto;flex-shrink:0;}
+.gbtn:active{transform:translateY(4px);box-shadow:0 2px 0 #5B21B6;}
+.gbtn:disabled{opacity:0.32;pointer-events:none;box-shadow:0 6px 0 #ccc;background:#bbb;}
+.gbtn::after{content:'';position:absolute;top:0;left:-100%;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.25),transparent);animation:btnShine 2.5s ease-in-out infinite;}
+@keyframes btnShine{0%{left:-100%;}50%,100%{left:150%;}}
+
+.feat-rows{width:100%;display:flex;flex-direction:column;gap:10px;margin-bottom:20px;}
+.feat-row{display:flex;align-items:center;gap:12px;background:#F9F7FF;border-radius:14px;padding:13px 15px;}
+.feat-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.feat-title{font-size:13px;font-weight:700;color:#111;}
+.feat-sub{font-size:11px;color:#999;margin-top:1px;}
+
+.cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-bottom:16px;}
+.cat-card{background:#F9F7FF;border:2.5px solid #EDE9FE;border-radius:18px;padding:16px 10px;text-align:center;cursor:pointer;transition:all 0.18s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;overflow:hidden;}
+.cat-card .ce{font-size:28px;line-height:1;}
+.cat-card .cl{font-size:11px;font-weight:700;color:#4C1D95;line-height:1.2;}
+.cat-card.sel{background:#7C3AED;border-color:#7C3AED;transform:scale(1.04);}
+.cat-card.sel .cl{color:#fff;}
+.cat-check{position:absolute;top:6px;right:6px;width:16px;height:16px;background:#fff;border-radius:50%;display:none;align-items:center;justify-content:center;}
+.cat-card.sel .cat-check{display:flex;}
+.cat-check svg{width:10px;height:10px;}
+
+.flip-card{width:100%;background:#F9F7FF;border:2.5px solid #EDE9FE;border-radius:22px;padding:20px 18px;animation:buildIn 0.28s cubic-bezier(.4,0,.2,1);}
+.fc-cat{font-size:10px;font-weight:800;color:#A78BFA;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;}
+.fc-q{font-size:16px;font-weight:800;color:#111;margin-bottom:14px;line-height:1.3;}
+.fc-opts{display:flex;flex-direction:column;gap:8px;}
+.fc-opt{padding:12px 14px;background:#fff;border:2px solid #EDE9FE;border-radius:12px;font-size:13px;font-weight:600;color:#1a1a2e;cursor:pointer;transition:all 0.15s;display:flex;align-items:center;gap:10px;position:relative;}
+.fc-opt.sel{background:#7C3AED;border-color:#7C3AED;color:#fff;}
+.fc-opt .qe{font-size:18px;flex-shrink:0;}
+
+.time-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;width:100%;margin-bottom:16px;}
+.time-card{background:#FFF7ED;border:2.5px solid #FED7AA;border-radius:16px;padding:14px 8px;text-align:center;cursor:pointer;transition:all 0.18s;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.time-card .te{font-size:26px;line-height:1;}
+.time-card .tl{font-size:12px;font-weight:800;color:#92400E;}
+.time-card .tt{font-size:11px;color:#B45309;}
+.time-card.sel{background:#F97316;border-color:#EA580C;box-shadow:0 4px 0 #C2410C;}
+.time-card.sel .tl,.time-card.sel .tt{color:#fff;}
+.bonus-box{width:100%;background:#F9F7FF;border:1.5px solid #EDE9FE;border-radius:14px;padding:12px 15px;margin-bottom:16px;display:flex;align-items:center;gap:10px;pointer-events:none;user-select:none;opacity:0.7;}
+
+.notif-overlay{position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.2);z-index:50;display:flex;align-items:center;justify-content:center;animation:fadeIn 0.2s ease;}
+.notif-modal{width:270px;background:rgba(255,255,255,0.95);backdrop-filter:blur(40px);-webkit-backdrop-filter:blur(40px);border-radius:14px;overflow:hidden;animation:bIn 0.25s cubic-bezier(.4,0,.2,1);text-align:center;}
+.notif-top{padding:20px 16px 0;}
+.notif-icon{display:none;}
+.notif-title{font-size:17px;font-weight:600;color:#000;margin-bottom:4px;line-height:1.29;letter-spacing:-0.4px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter',sans-serif;}
+.notif-body{font-size:13px;font-weight:400;color:#000;line-height:1.38;letter-spacing:-0.08px;padding:0 16px 20px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter',sans-serif;}
+.notif-div{height:0.5px;background:rgba(60,60,67,0.36);}
+.notif-actions{display:flex;flex-direction:column;}
+.notif-btn{padding:11px 16px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter',sans-serif;font-size:17px;font-weight:400;background:transparent;border:none;cursor:pointer;color:#007AFF;letter-spacing:-0.4px;border-top:0.5px solid rgba(60,60,67,0.36);}
+.notif-btn:first-child{border-top:none;}
+.notif-btn:active{background:rgba(0,0,0,0.05);}
+.notif-btn.allow{font-weight:600;color:#007AFF;border-left:none;}
+
+.trans-screen{background:linear-gradient(135deg,#6D28D9,#7C3AED,#A78BFA);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:32px;}
+.trans-msg{font-size:22px;font-weight:900;color:#fff;text-align:center;animation:stagger 0.4s ease 0.1s both;}
+.trans-sub{font-size:14px;color:rgba(255,255,255,0.75);text-align:center;animation:stagger 0.4s ease 0.2s both;}
+.dots{display:flex;gap:6px;}
+.dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,0.5);}
+.dot:nth-child(1){animation:dotPulse 1.2s 0s infinite;}
+.dot:nth-child(2){animation:dotPulse 1.2s 0.2s infinite;}
+.dot:nth-child(3){animation:dotPulse 1.2s 0.4s infinite;}
+
+.final-trans{background:linear-gradient(135deg,#4C1D95,#7C3AED,#A78BFA);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:32px;position:relative;overflow:hidden;}
+.conf-wrap{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;}
+.conf-dot{position:absolute;animation:confF 2.4s ease-in forwards;}
+.final-badge{width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,0.15);border:3px solid rgba(255,255,255,0.4);display:flex;align-items:center;justify-content:center;font-size:48px;animation:celebrate 1s ease,bIn 0.5s cubic-bezier(.4,0,.2,1);margin-bottom:20px;position:relative;z-index:1;}
+.final-title{font-size:28px;font-weight:900;color:#fff;text-align:center;line-height:1.2;margin-bottom:10px;position:relative;z-index:1;}
+.final-sub{font-size:14px;color:rgba(255,255,255,0.8);text-align:center;line-height:1.5;margin-bottom:28px;position:relative;z-index:1;}
+.final-btn{width:100%;padding:18px;background:#fff;color:#7C3AED;border:none;border-radius:18px;font-family:'Inter',sans-serif;font-size:16px;font-weight:900;cursor:pointer;position:relative;z-index:1;box-shadow:0 6px 0 rgba(0,0,0,0.15);}
+.final-btn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,0.15);}
+
+.byoi-card{width:100%;background:#F9F7FF;border:2.5px solid #EDE9FE;border-radius:20px;padding:16px;display:flex;align-items:center;gap:12px;cursor:pointer;margin-bottom:10px;transition:all 0.2s;}
+.byoi-card:active{transform:scale(0.98);}
+.byoi-card.conn{background:#F0FDF4;border-color:#86EFAC;}
+.byi-wrap{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.byoi-name{font-size:14px;font-weight:800;color:#111;}
+.byoi-desc{font-size:11px;color:#888;margin-top:1px;}
+.bya{font-size:13px;font-weight:700;}
+.bya.nc{color:#7C3AED;}
+.bya.c{color:#16A34A;}
+.skip-lnk{font-size:13px;color:#bbb;cursor:pointer;text-decoration:underline;margin-top:4px;flex-shrink:0;}
+
+.build-item{width:100%;display:flex;align-items:center;gap:10px;padding:13px 14px;background:#F9F7FF;border-radius:12px;margin-bottom:8px;opacity:0;}
+.build-item.done{background:#F0FDF4;animation:buildIn 0.35s ease forwards;}
+.build-item.active-item{background:#F9F7FF;animation:buildIn 0.35s ease forwards;}
+.bi-icon{font-size:18px;flex-shrink:0;}
+.bi-text{font-size:13px;font-weight:700;color:#111;flex:1;}
+.bi-check{font-size:14px;color:#16A34A;font-weight:800;}
+.bi-spin{font-size:14px;color:#A78BFA;}
+.build-bar-track{width:100%;height:8px;background:#F3F0FF;border-radius:99px;overflow:hidden;margin:16px 0 8px;}
+.build-bar-fill{height:100%;background:linear-gradient(90deg,#7C3AED,#A78BFA);border-radius:99px;transition:width 0.5s cubic-bezier(.4,0,.2,1);}
+.build-status{font-size:12px;color:#A78BFA;font-weight:600;text-align:center;}
+
+.ios-status{display:none;align-items:center;justify-content:space-between;padding:14px 24px 0;flex-shrink:0;height:59px;box-sizing:border-box;}
+.ios-time{font-size:15px;font-weight:600;color:#1d1d1f;letter-spacing:-0.3px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter',sans-serif;}
+.ios-icons{display:flex;align-items:center;gap:5px;}
+.ios-icons svg{display:block;}
+.orbit-inbox{background:#fff;display:flex;flex-direction:column;height:100%;position:relative;}
+.oi-topnav{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 8px;flex-shrink:0;}
+.oi-avatar{width:26px;height:26px;border-radius:50%;overflow:hidden;border:1px solid rgba(29,29,31,0.08);flex-shrink:0;}
+.oi-avatar img{width:100%;height:100%;object-fit:cover;}
+.oi-title{font-size:32px;font-weight:700;color:#1d1d1f;letter-spacing:-0.3px;font-family:'DM Serif Display',Georgia,serif;}
+.oi-yplus{width:28px;height:28px;background:#7D2EFF;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.oi-yplus span{color:#fff;font-size:11px;font-weight:800;letter-spacing:-0.3px;}
+.oi-tabs{display:flex;align-items:center;gap:0;padding:0 16px 0;flex-shrink:0;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.oi-tabs::-webkit-scrollbar{display:none;}
+.oi-tab{padding:8px 10px;font-family:'Inter',sans-serif;font-size:15px;font-weight:400;color:rgba(29,29,31,0.5);white-space:nowrap;cursor:pointer;border-bottom:2px solid transparent;flex-shrink:0;}
+.oi-tab.active{font-weight:700;color:#1d1d1f;border-bottom-color:#1d1d1f;}
+.oi-tab .tab-count{color:rgba(29,29,31,0.35);font-weight:400;margin-left:2px;}
+.oi-tab-select{padding:8px 10px;font-family:'Inter',sans-serif;font-size:15px;font-weight:500;color:#7D2EFF;cursor:pointer;background:none;border:none;border-bottom:2px solid transparent;white-space:nowrap;flex-shrink:0;margin-left:auto;}
+.oi-list{flex:1;overflow-y:auto;padding-bottom:80px;}
+.oi-ad{background:#f5f5f5;margin:0 0 4px;padding:14px 24px;}
+.oi-ad-label{font-size:15px;color:#1d1d1f;margin-bottom:4px;line-height:1.4;}
+.oi-ad-label b{font-weight:700;}
+.oi-ad-label span{color:rgba(29,29,31,0.5);font-weight:400;}
+.oi-ad-preview{font-size:15px;color:rgba(29,29,31,0.5);line-height:1.4;margin-bottom:8px;}
+.oi-chip{display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:99px;border:1.5px solid rgba(125,46,255,0.3);background:#fff;font-size:13px;font-weight:600;color:#7D2EFF;cursor:pointer;}
+.oi-chip:active{background:#f5f0ff;}
+.oi-chip-neutral{border-color:rgba(29,29,31,0.12);color:#1d1d1f;}
+.oi-chip-neutral:active{background:#f0f0f0;}
+.oi-row{display:flex;align-items:flex-start;gap:0;padding:14px 16px 14px 0;margin-left:24px;border-bottom:0.5px solid rgba(29,29,31,0.06);position:relative;animation:stagger 0.3s ease both;}
+.oi-row:last-child{border-bottom:none;}
+.oi-dot{width:8px;height:8px;border-radius:50%;background:#7D2EFF;position:absolute;left:-16px;top:22px;}
+.oi-body{flex:1;min-width:0;}
+.oi-row-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;}
+.oi-sender{font-size:15px;font-weight:700;color:#1d1d1f;}
+.oi-meta{display:flex;align-items:center;gap:6px;flex-shrink:0;}
+.oi-time{font-size:13px;color:rgba(29,29,31,0.5);font-weight:400;}
+.oi-star{width:16px;height:16px;cursor:pointer;flex-shrink:0;}
+.oi-star svg{width:16px;height:16px;}
+.oi-preview{font-size:15px;color:rgba(29,29,31,0.5);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.oi-row-chip{margin-top:8px;}
+.oi-fab-zone{position:absolute;bottom:0;left:0;right:0;display:flex;flex-direction:column;align-items:center;padding:6px 16px 16px;background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,0.8) 30%,#fff 80%);pointer-events:none;z-index:10;}
+.oi-fab{display:flex;align-items:center;gap:0;background:rgba(29,29,31,0.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:9999px;padding:6px;box-shadow:0 14px 22px -9px rgba(29,29,31,0.35);pointer-events:auto;border:1px solid rgba(29,29,31,0.08);}
+.oi-fab-btn{width:44px;height:44px;border-radius:999px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:rgba(255,255,255,0.12);border:none;padding:0;flex-shrink:0;}
+.oi-fab-btn:active{opacity:0.6;}
+.oi-fab-btn svg{width:20px;height:20px;}
+.oi-fab-ctx{display:flex;align-items:center;gap:8px;padding:6px 12px;cursor:pointer;flex-shrink:0;}
+.oi-fab-ctx-icon{width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.oi-fab-ctx-icon svg{width:16px;height:16px;}
+.oi-fab-ctx-text{display:flex;flex-direction:column;}
+.oi-fab-ctx-title{font-size:12px;font-weight:600;color:#fff;font-family:'Inter',sans-serif;white-space:nowrap;}
+.oi-fab-ctx-sub{font-size:10px;color:rgba(255,255,255,0.6);font-family:'Inter',sans-serif;white-space:nowrap;}
+
+.float-check{position:fixed;pointer-events:none;z-index:9999;animation:floatCheck 0.7s ease forwards;}
+
+.prog-zone{padding-top:max(52px, calc(env(safe-area-inset-top) + 12px))!important;}
+.oi-topnav{padding-top:max(12px, env(safe-area-inset-top))!important;}
+.oi-fab-zone{padding-bottom:max(16px, calc(env(safe-area-inset-bottom) + 8px))!important;}
+.inbox-screen .oi-topnav,.orbit-inbox .oi-topnav{padding-top:max(12px, env(safe-area-inset-top))!important;}
+.final-trans,.trans-screen{padding-top:env(safe-area-inset-top)!important;}
+.notif-overlay{padding-top:env(safe-area-inset-top)!important;}
+body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;touch-action:pan-y;overflow:hidden;height:100dvh;}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<button class="restart-btn" onclick="resetAll()">↺ Restart prototype</button>
+<div class="phone" id="phone">
+
+<!-- S1: Hook -->
+<div class="screen active" id="s1">
+  <div class="prog-zone">
+    <div class="prog-top"><span class="prog-msg" id="pm1">Let's do this 🚀</span></div>
+    <div class="prog-track"><div class="prog-fill" id="pf1" style="width:5%"><div class="prog-dot"></div></div></div>
+  </div>
+  <div class="inner">
+    <p class="yahoo-hdr">Yahoo Mail</p>
+    <div class="mascot" style="animation:bIn 0.5s cubic-bezier(.4,0,.2,1) 0.2s both;">💌</div>
+    <h1 class="stitle" style="animation:stagger 0.4s ease 0.35s both;">Your inbox,<br>actually under control.</h1>
+    <p class="ssub" style="animation:stagger 0.4s ease 0.45s both;">Personalized for you in 2 minutes.</p>
+    <div class="feat-rows" style="animation:stagger 0.4s ease 0.55s both;">
+      <div class="feat-row"><div class="feat-icon" style="background:#EDE9FE;">✨</div><div><div class="feat-title">AI-powered inbox</div><div class="feat-sub">Smart summaries, cleanup & alerts</div></div></div>
+      <div class="feat-row"><div class="feat-icon" style="background:#DCFCE7;">🛡️</div><div><div class="feat-title">Clean & spam-free</div><div class="feat-sub">AI filters junk before it reaches you</div></div></div>
+      <div class="feat-row"><div class="feat-icon" style="background:#FEF9C3;">🎯</div><div><div class="feat-title">Built around you</div><div class="feat-sub">An inbox customized for how you work</div></div></div>
+    </div>
+    <button class="gbtn" onclick="goTo('s2')" style="animation:stagger 0.4s ease 0.75s both;margin-bottom:24px;">Let's go! 🎯</button>
+  </div>
+</div>
+
+<!-- S2: Categories -->
+<div class="screen" id="s2">
+  <div class="prog-zone">
+    <div class="prog-top"><span class="prog-msg" id="pm2">You're on a roll 🔥</span></div>
+    <div class="prog-track"><div class="prog-fill" id="pf2" style="width:20%"><div class="prog-dot"></div></div></div>
+  </div>
+  <div class="inner">
+    <p class="yahoo-hdr">Yahoo Mail</p>
+    <div class="mascot">🎩</div>
+    <h1 class="stitle">What lands in your inbox?</h1>
+    <p class="ssub">Pick all that apply.</p>
+    <div class="cat-grid">
+      <div class="cat-card" onclick="toggleCat(this,'personal')"><div class="cat-check"><svg viewBox="0 0 10 8" fill="none"><polyline points="1,4 4,7 9,1" stroke="#7C3AED" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="ce">💬</span><span class="cl">Personal &<br>Correspondence</span></div>
+      <div class="cat-card" onclick="toggleCat(this,'finance')"><div class="cat-check"><svg viewBox="0 0 10 8" fill="none"><polyline points="1,4 4,7 9,1" stroke="#7C3AED" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="ce">💳</span><span class="cl">Finance<br>& Bills</span></div>
+      <div class="cat-card" onclick="toggleCat(this,'shopping')"><div class="cat-check"><svg viewBox="0 0 10 8" fill="none"><polyline points="1,4 4,7 9,1" stroke="#7C3AED" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="ce">🛍️</span><span class="cl">Shopping<br>& Deals</span></div>
+      <div class="cat-card" onclick="toggleCat(this,'career')"><div class="cat-check"><svg viewBox="0 0 10 8" fill="none"><polyline points="1,4 4,7 9,1" stroke="#7C3AED" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="ce">💼</span><span class="cl">Career</span></div>
+      <div class="cat-card" onclick="toggleCat(this,'social')"><div class="cat-check"><svg viewBox="0 0 10 8" fill="none"><polyline points="1,4 4,7 9,1" stroke="#7C3AED" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="ce">🔔</span><span class="cl">Social &<br>Notifications</span></div>
+      <div class="cat-card" onclick="toggleCat(this,'newsletters')"><div class="cat-check"><svg viewBox="0 0 10 8" fill="none"><polyline points="1,4 4,7 9,1" stroke="#7C3AED" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="ce">📰</span><span class="cl">Newsletters<br>& Content</span></div>
+    </div>
+    <button class="gbtn" id="btn2" disabled onclick="buildDeepDive();showTrans('s3','✉️','Time to sort your inbox','Personalizing your experience...',false)" style="margin-bottom:24px;">Continue →</button>
+  </div>
+</div>
+
+<!-- S3: Deep Dive -->
+<div class="screen" id="s3">
+  <div class="prog-zone">
+    <div class="prog-top"><span class="prog-msg" id="pm3">Getting warmer 🎯</span></div>
+    <div class="prog-track"><div class="prog-fill" id="pf3" style="width:40%"><div class="prog-dot"></div></div></div>
+  </div>
+  <div class="inner">
+    <p class="yahoo-hdr">Yahoo Mail</p>
+    <div class="mascot" style="font-size:52px;">🔍</div>
+    <h1 class="stitle" style="font-size:22px;">Let's dig deeper.</h1>
+    <p class="ssub" style="margin-bottom:14px;">Pick everything that applies — the more you share, the better we tune it.</p>
+    <div id="flip-wrap" style="width:100%;margin-bottom:8px;"></div>
+    <button class="gbtn" id="btn3" disabled onclick="deepNext()" style="margin-top:14px;margin-bottom:24px;">Next →</button>
+  </div>
+</div>
+
+<!-- S4: Streak -->
+<div class="screen" id="s4">
+  <div class="prog-zone">
+    <div class="prog-top"><span class="prog-msg" id="pm4">On fire 🔥</span></div>
+    <div class="prog-track"><div class="prog-fill" id="pf4" style="width:60%"><div class="prog-dot"></div></div></div>
+  </div>
+  <div class="inner">
+    <p class="yahoo-hdr">Yahoo Mail</p>
+    <div class="mascot">🔥</div>
+    <h1 class="stitle">Build your streak.<br>Start today.</h1>
+    <p class="ssub">When do you usually check email?</p>
+    <div class="time-grid">
+      <div class="time-card" onclick="pickTime(this,'morning')"><span class="te">🌅</span><span class="tl">Morning</span><span class="tt">8:00 AM</span></div>
+      <div class="time-card" onclick="pickTime(this,'midday')"><span class="te">☀️</span><span class="tl">Midday</span><span class="tt">12:00 PM</span></div>
+      <div class="time-card" onclick="pickTime(this,'evening')"><span class="te">🌙</span><span class="tl">Evening</span><span class="tt">7:00 PM</span></div>
+    </div>
+    <div class="bonus-box">
+      <span style="font-size:20px;">🏆</span>
+      <div><div style="font-size:13px;font-weight:700;color:#6B7280;">Streak bonus</div><div style="font-size:12px;color:#9CA3AF;margin-top:1px;">7 days → unlock inbox themes</div></div>
+    </div>
+    <button class="gbtn" id="btn4" disabled onclick="showNotifModal()" style="margin-bottom:24px;">Lock in my streak 🔥</button>
+  </div>
+  <div class="notif-overlay" id="notif-modal" style="display:none;">
+    <div class="notif-modal">
+      <div class="notif-top">
+        <div class="notif-title">&ldquo;Yahoo Mail&rdquo; Would Like to Send You Notifications</div>
+      </div>
+      <div class="notif-body">Notifications may include alerts, sounds, and icon badges. These can be configured in Settings.</div>
+      <div class="notif-actions">
+        <button class="notif-btn" onclick="dismissNotif()">Don&rsquo;t Allow</button>
+        <button class="notif-btn allow" onclick="allowNotif()">Allow</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S5: BYOI -->
+<div class="screen" id="s5">
+  <div class="prog-zone">
+    <div class="prog-top"><span class="prog-msg" id="pm5">Almost there ⚡</span></div>
+    <div class="prog-track"><div class="prog-fill" id="pf5" style="width:78%"><div class="prog-dot"></div></div></div>
+  </div>
+  <div class="inner">
+    <p class="yahoo-hdr">Yahoo Mail</p>
+    <div class="mascot">📬</div>
+    <h1 class="stitle">One inbox.<br>All your accounts.</h1>
+    <p class="ssub">Connect your existing email and manage everything in one place — no address change needed.</p>
+    <div style="width:100%;">
+      <div class="byoi-card" id="bc-gmail" onclick="connectInbox('gmail')" style="background:#FFF;">
+        <div class="byi-wrap" style="background:#FEE2E2;">📧</div>
+        <div style="flex:1;"><div class="byoi-name">Gmail</div><div class="byoi-desc">Connect your Google account</div></div>
+        <span class="bya nc" id="ba-gmail">Connect →</span>
+      </div>
+      <div class="byoi-card" id="bc-outlook" onclick="connectInbox('outlook')" style="background:#FFF;">
+        <div class="byi-wrap" style="background:#DBEAFE;">📮</div>
+        <div style="flex:1;"><div class="byoi-name">Outlook</div><div class="byoi-desc">Connect your Microsoft account</div></div>
+        <span class="bya nc" id="ba-outlook">Connect →</span>
+      </div>
+    </div>
+    <span class="skip-lnk" onclick="goTo('s6')">Skip — use Yahoo Mail only</span>
+    <button class="gbtn" id="btn5" disabled onclick="goTo('s6')" style="margin-bottom:24px;margin-top:10px;">Continue →</button>
+  </div>
+</div>
+
+<!-- S6: Building -->
+<div class="screen" id="s6">
+  <div class="inner" style="padding-top:52px;justify-content:center;">
+    <div class="mascot" style="font-size:52px;animation:bIn 0.5s cubic-bezier(.4,0,.2,1);">⚙️</div>
+    <h1 class="stitle" style="margin-bottom:4px;">Building your inbox.</h1>
+    <p class="ssub" style="margin-bottom:16px;">Customizing everything just for you.</p>
+    <div style="width:100%;" id="build-items"></div>
+    <div class="build-bar-track"><div class="build-bar-fill" id="build-bar" style="width:0%"></div></div>
+    <p id="build-status" style="font-size:12px;color:#A78BFA;font-weight:600;text-align:center;margin-top:4px;">Starting up...</p>
+  </div>
+</div>
+
+<!-- S7: Final Celebration Transition -->
+<div class="screen" id="s7">
+  <div class="final-trans" style="width:100%;height:100%;">
+    <div class="conf-wrap" id="conf7"></div>
+    <div class="final-badge">🎉</div>
+    <div class="final-title">Your inbox is ready!</div>
+    <div class="final-sub">Everything's set up and personalized.<br>Welcome to your new email home.</div>
+    <button class="final-btn" onclick="goTo('s8')">See my inbox →</button>
+  </div>
+</div>
+
+<!-- S8: Inbox (Orbit) -->
+<div class="screen" id="s8">
+  <div class="orbit-inbox" style="width:100%;height:100%;">
+    <div class="ios-status">
+      <span class="ios-time">9:41</span>
+      <div class="ios-icons">
+        <svg width="17" height="12" viewBox="0 0 17 12" fill="none"><rect x="0" y="3" width="3" height="9" rx="1" fill="#1d1d1f"/><rect x="4.5" y="2" width="3" height="10" rx="1" fill="#1d1d1f"/><rect x="9" y="1" width="3" height="11" rx="1" fill="#1d1d1f"/><rect x="13.5" y="0" width="3" height="12" rx="1" fill="#1d1d1f"/></svg>
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M8 3.6C9.8 3.6 11.4 4.3 12.6 5.4L14.1 3.9C12.5 2.4 10.4 1.5 8 1.5S3.5 2.4 1.9 3.9L3.4 5.4C4.6 4.3 6.2 3.6 8 3.6z" fill="#1d1d1f"/><path d="M8 7.2c1 0 2 .4 2.7 1.1L12.2 6.8C11.1 5.8 9.6 5.1 8 5.1S4.9 5.8 3.8 6.8L5.3 8.3C6 7.6 7 7.2 8 7.2z" fill="#1d1d1f"/><circle cx="8" cy="10.5" r="1.5" fill="#1d1d1f"/></svg>
+        <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x="0" y="1" width="22" height="10" rx="2.5" stroke="#1d1d1f" stroke-width="1" fill="none"/><rect x="23" y="4" width="2" height="4" rx="1" fill="rgba(29,29,31,0.4)"/><rect x="1.5" y="2.5" width="14" height="7" rx="1.5" fill="#1d1d1f"/></svg>
+      </div>
+    </div>
+    <div class="oi-topnav">
+      <div class="oi-avatar" style="border:1.5px solid rgba(124,58,237,0.25);"><div style="width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#c9a7f7,#e8d5fa);display:flex;align-items:center;justify-content:center;overflow:hidden;"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="6" r="3" fill="rgba(29,29,31,0.35)"/><path d="M2.5 14.5c0-3 2.5-5 5.5-5s5.5 2 5.5 5" stroke="rgba(29,29,31,0.35)" stroke-width="1.2" fill="rgba(29,29,31,0.12)"/></svg></div></div>
+      <span class="oi-title">Inbox</span>
+      <div class="oi-yplus"><span>Y+</span></div>
+    </div>
+    <div class="oi-tabs">
+      <span class="oi-tab">All</span>
+      <span class="oi-tab active">Primary</span>
+      <span class="oi-tab">Offers<span class="tab-count"> 3</span></span>
+      <span class="oi-tab">Other<span class="tab-count"> 23</span></span>
+      <button class="oi-tab-select">Select</button>
+    </div>
+    <div class="oi-list" id="oi-list"></div>
+    <div class="oi-fab-zone">
+      <div class="oi-fab">
+        <button class="oi-fab-btn"><svg viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="7" stroke="white" stroke-width="1.8"/><path d="M16 16l4.5 4.5" stroke="white" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+        <div class="oi-fab-ctx">
+          <div class="oi-fab-ctx-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="17" rx="2" stroke="white" stroke-width="1.5"/><path d="M3 9h18M8 2v4M16 2v4" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+          <div class="oi-fab-ctx-text">
+            <span class="oi-fab-ctx-title">Flight to Manchester</span>
+            <span class="oi-fab-ctx-sub">Tomorrow, 3:33 - 5:16 PM</span>
+          </div>
+        </div>
+        <button class="oi-fab-btn"><svg viewBox="0 0 24 24" fill="none"><path d="M15.232 5.232l3.536 3.536M6 21h3.536L19.07 11.464a2.5 2.5 0 000-3.536l0 0a2.5 2.5 0 00-3.536 0L6 17.464V21z" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div></div>
+<script>
+
+var S={cats:[],deepQs:[],deepAnswers:{},connected:[]};
+var msgTimers=[];
+var allMsgs=[
+  ["Let's do this 🚀","You got this!","Here we go ✨"],
+  ["You're on a roll 🔥","Nice picks! 🎯","Looking good 👀"],
+  ["Getting warmer 🎯","Nailing it 💪","Almost sorted ✨"],
+  ["On fire 🔥","So close! ⚡","Final stretch 🏃"],
+  ["Almost there ⚡","Last step! 🌟","Endgame 🎮"]
+];
+var deepDefs={
+  personal:[{q:"How do you prefer to reply?",opts:[{e:"⚡",l:"I reply quickly"},{e:"😌",l:"When I get to it"},{e:"📥",l:"Mostly just read"}]}],
+  finance:[{q:"Which financial emails matter most?",opts:[{e:"💸",l:"Bill reminders"},{e:"📊",l:"Investment updates"},{e:"🏦",l:"Bank & card alerts"},{e:"🧾",l:"Receipts & invoices"}]}],
+  shopping:[{q:"How do you want deal alerts?",opts:[{e:"🔥",l:"Every deal"},{e:"🎯",l:"Big discounts only"},{e:"📦",l:"Just order tracking"}]}],
+  career:[{q:"What career emails matter most?",opts:[{e:"💼",l:"Job opportunities"},{e:"🤝",l:"Networking"},{e:"📅",l:"Meeting invites"},{e:"✅",l:"Tasks & follow-ups"}]}],
+  social:[{q:"Which notifications matter?",opts:[{e:"❤️",l:"Mentions & tags"},{e:"💬",l:"Direct messages"},{e:"🔔",l:"Everything"},{e:"🔕",l:"Honestly, none"}]}],
+  newsletters:[{q:"When do you like to read content?",opts:[{e:"☕",l:"Morning digest"},{e:"🌙",l:"Evening"},{e:"📱",l:"Throughout the day"},{e:"📂",l:"Batched by topic"}]}]
+};
+var emailsByCategory={
+  personal:[{s:"Mom",sub:"Re: Sunday dinner 🍝",pre:"Can't wait to see you, I'll make the pasta you love...",c:"#FEE2E2",ci:"M",t:"9:41 AM"},{s:"Jake Miller",sub:"Hey! Long time no chat",pre:"Dude we need to catch up, it's been forever...",c:"#DBEAFE",ci:"J",t:"8:22 AM"}],
+  finance:[{s:"Chase Bank",sub:"Your statement is ready",pre:"Your October statement is now available online...",c:"#FEF3C7",ci:"C",t:"Yesterday"},{s:"Robinhood",sub:"AAPL is up 4.2% today 📈",pre:"Your portfolio gained $142.30 today...",c:"#DCFCE7",ci:"R",t:"Yesterday"}],
+  shopping:[{s:"Amazon",sub:"Your order has shipped! 📦",pre:"Your Nike Air Max order ships today. Estimated...",c:"#FFF7ED",ci:"A",t:"2:15 PM"},{s:"Yahoo AI ✨",sub:"Price drop: Item in your cart",pre:"The Sony headphones you saved dropped 31%...",c:"#EDE9FE",ci:"Y",t:"11:30 AM"}],
+  career:[{s:"LinkedIn",sub:"3 new job matches for you",pre:"Senior PM at Stripe, Director of Product at Notion...",c:"#DBEAFE",ci:"L",t:"8:00 AM"},{s:"Sarah Chen",sub:"Re: Following up on our call",pre:"Thanks for taking the time yesterday! I'd love to...",c:"#FCE7F3",ci:"S",t:"Yesterday"}],
+  social:[{s:"Twitter / X",sub:"You have 12 new notifications",pre:"@elonmusk and 11 others liked your tweet...",c:"#F0F9FF",ci:"X",t:"1:44 PM"},{s:"Instagram",sub:"5 people liked your photo",pre:"Your latest post is getting some love!...",c:"#FDF4FF",ci:"I",t:"10:12 AM"}],
+  newsletters:[{s:"Morning Brew ☕",sub:"Tuesday's top stories",pre:"Good morning! Here's what you need to know: The Fed...",c:"#FFFBEB",ci:"M",t:"6:00 AM"},{s:"The Hustle",sub:"Big Tech's next move",pre:"Why every major tech company is betting on this...",c:"#F0FDF4",ci:"H",t:"6:30 AM"}]
+};
+
+function vib(p){try{if(navigator.vibrate)navigator.vibrate(p);}catch(e){}}
+function sound(t){
+  try{
+    var ctx=new(window.AudioContext||window.webkitAudioContext)();
+    if(t==='sel'){var o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.setValueAtTime(700,ctx.currentTime);o.frequency.exponentialRampToValueAtTime(1000,ctx.currentTime+0.08);g.gain.setValueAtTime(0.1,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.12);o.start();o.stop(ctx.currentTime+0.12);}
+    else if(t==='desel'){var o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.setValueAtTime(500,ctx.currentTime);o.frequency.exponentialRampToValueAtTime(300,ctx.currentTime+0.1);g.gain.setValueAtTime(0.07,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.12);o.start();o.stop(ctx.currentTime+0.12);}
+    else if(t==='ok'){[523,659,784].forEach(function(f,i){var o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.setValueAtTime(f,ctx.currentTime+i*0.08);g.gain.setValueAtTime(0.09,ctx.currentTime+i*0.08);g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+i*0.08+0.22);o.start(ctx.currentTime+i*0.08);o.stop(ctx.currentTime+i*0.08+0.22);});}
+    else if(t==='lvl'){[392,523,659,784,1047].forEach(function(f,i){var o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.type='sine';o.frequency.setValueAtTime(f,ctx.currentTime+i*0.08);g.gain.setValueAtTime(0.11,ctx.currentTime+i*0.08);g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+i*0.08+0.3);o.start(ctx.currentTime+i*0.08);o.stop(ctx.currentTime+i*0.08+0.3);});}
+  }catch(e){}
+}
+
+function startMsg(idx,id){
+  if(msgTimers[idx])clearInterval(msgTimers[idx]);
+  var opts=allMsgs[idx],i=0,el=document.getElementById(id);
+  if(!el)return;
+  el.textContent=opts[0];
+  msgTimers[idx]=setInterval(function(){i=(i+1)%opts.length;el.style.opacity=0;setTimeout(function(){if(el){el.textContent=opts[i];el.style.opacity=1;}},200);},2400);
+}
+
+function showTrans(nextId,emoji,msg,sub,isFinal){
+  var ts=document.createElement('div');
+  ts.className='screen trans-screen active';
+  ts.id='trans-temp';
+  ts.style.zIndex=100;
+  ts.innerHTML='<div style="font-size:52px;text-align:center;animation:bIn 0.4s cubic-bezier(.4,0,.2,1);">'+emoji+'</div><div class="trans-msg">'+msg+'</div><div class="trans-sub">'+sub+'</div><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>';
+  document.getElementById('phone').appendChild(ts);
+  setTimeout(function(){goTo(nextId);ts.remove();},1400);
+}
+
+function goTo(id){
+  document.querySelectorAll('.screen').forEach(function(s){if(s.id!=='trans-temp')s.classList.remove('active');});
+  var sc=document.getElementById(id);if(!sc)return;
+  sc.classList.add('active');vib(25);
+  if(id==='s7'){setTimeout(function(){spawnConf('conf7',50);sound('lvl');vib([50,30,50,30,100]);},150);}
+  if(id==='s6'){setTimeout(runBuild,300);}
+  if(id==='s8'){buildInbox();}
+  var map={s1:[0,'pm1'],s2:[1,'pm2'],s3:[2,'pm3'],s4:[3,'pm4'],s5:[4,'pm5']};
+  if(map[id])startMsg(map[id][0],map[id][1]);
+}
+
+function spawnConf(id,n){
+  var w=document.getElementById(id);if(!w)return;w.innerHTML='';
+  var cols=['#fff','#FBBF24','#F472B6','#60A5FA','#34D399','#A78BFA','#FEF9C3'];
+  for(var i=0;i<n;i++){
+    var d=document.createElement('div');d.className='conf-dot';
+    d.style.cssText='left:'+Math.random()*100+'%;top:-15px;width:'+(6+Math.random()*10)+'px;height:'+(6+Math.random()*10)+'px;background:'+cols[Math.floor(Math.random()*cols.length)]+';border-radius:'+(Math.random()>0.5?'50%':'3px')+';animation-duration:'+(1.6+Math.random()*1.4)+'s;animation-delay:'+(Math.random()*0.8)+'s;';
+    w.appendChild(d);
+  }
+}
+
+function flashCheck(el){
+  try{
+    var r=el.getBoundingClientRect();
+    var sp=document.createElement('div');
+    sp.className='float-check';
+    sp.style.left=(r.left+r.width/2-12)+'px';
+    sp.style.top=(r.top+r.height/2-12)+'px';
+    sp.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="#7C3AED"/><polyline points="6,12 10,16 18,8" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="40" stroke-dashoffset="40" style="animation:checkDraw 0.3s ease 0.05s forwards;"/></svg>';
+    document.body.appendChild(sp);
+    setTimeout(function(){sp.remove();},750);
+  }catch(e){}
+}
+
+function toggleCat(el,cat){
+  var wasSel=el.classList.contains('sel');
+  el.classList.toggle('sel');
+  if(!wasSel){S.cats.push(cat);sound('sel');vib(18);flashCheck(el);el.style.animation='pop 0.22s ease';}
+  else{S.cats=S.cats.filter(function(c){return c!==cat;});sound('desel');vib(10);el.style.animation='';}
+  var b=document.getElementById('btn2');b.disabled=S.cats.length===0;
+}
+
+var deepCurrent=0;
+function buildDeepDive(){
+  S.deepQs=[];S.deepAnswers={};deepCurrent=0;
+  S.cats.forEach(function(cat){if(deepDefs[cat])S.deepQs=S.deepQs.concat(deepDefs[cat].map(function(q){return{cat:cat,q:q.q,opts:q.opts};}));});
+  showDeepCard();
+}
+function showDeepCard(){
+  var wrap=document.getElementById('flip-wrap');wrap.innerHTML='';
+  var total=S.deepQs.length;
+  var qi=deepCurrent;
+  var item=S.deepQs[qi];
+  if(!item)return;
+  var pct=40+((qi)/total)*10;
+  document.getElementById('pf3').style.width=pct+'%';
+  document.getElementById('btn3').disabled=true;
+  document.getElementById('btn3').textContent=(qi<total-1)?'Next →':'Continue →';
+  var card=document.createElement('div');
+  card.className='flip-card';
+  card.innerHTML='<div class="fc-cat">'+item.cat+(total>1?' · '+(qi+1)+' of '+total:'')+'</div><div class="fc-q">'+item.q+'</div><div class="fc-opts" id="fco'+qi+'"></div>';
+  wrap.appendChild(card);
+  var optsEl=card.querySelector('.fc-opts');
+  item.opts.forEach(function(opt,oi){
+    var o=document.createElement('div');o.className='fc-opt';
+    o.innerHTML='<span class="qe">'+opt.e+'</span>'+opt.l;
+    if(S.deepAnswers[qi]&&S.deepAnswers[qi].indexOf(oi)!==-1)o.classList.add('sel');
+    o.onclick=function(){
+      var wasSel=o.classList.contains('sel');
+      o.classList.toggle('sel');
+      if(!wasSel){sound('sel');vib(15);flashCheck(o);}
+      else{sound('desel');vib(10);}
+      if(!S.deepAnswers[qi])S.deepAnswers[qi]=[];
+      var idx=S.deepAnswers[qi].indexOf(oi);
+      if(idx===-1)S.deepAnswers[qi].push(oi);else S.deepAnswers[qi].splice(idx,1);
+      var hasAnswer=S.deepAnswers[qi]&&S.deepAnswers[qi].length>0;
+      document.getElementById('btn3').disabled=!hasAnswer;
+      var answered=Object.keys(S.deepAnswers).filter(function(k){return S.deepAnswers[k].length>0;}).length;
+      document.getElementById('pf3').style.width=(40+(answered/total)*10)+'%';
+    };
+    optsEl.appendChild(o);
+  });
+}
+function deepNext(){
+  var total=S.deepQs.length;
+  if(deepCurrent<total-1){
+    deepCurrent++;
+    showDeepCard();
+    startMsg(2,'pm3');
+  } else {
+    goTo('s4');
+  }
+}
+
+function pickTime(el,t){
+  document.querySelectorAll('.time-card').forEach(function(c){c.classList.remove('sel');});
+  el.classList.add('sel');sound('sel');vib(20);flashCheck(el);
+  document.getElementById('btn4').disabled=false;
+}
+
+function showNotifModal(){document.getElementById('notif-modal').style.display='flex';}
+function dismissNotif(){document.getElementById('notif-modal').style.display='none';goTo('s5');}
+function allowNotif(){document.getElementById('notif-modal').style.display='none';sound('ok');vib([20,10,40]);goTo('s5');}
+
+function connectInbox(type){
+  var bc=document.getElementById('bc-'+type),ba=document.getElementById('ba-'+type);
+  if(bc.classList.contains('conn'))return;
+  bc.classList.add('conn');ba.textContent='✓ Connected';ba.className='bya c';
+  if(!S.connected.includes(type))S.connected.push(type);
+  sound('ok');vib([20,10,50]);flashCheck(bc);
+  document.getElementById('btn5').disabled=false;
+}
+
+var buildSteps=[
+  {icon:'🎩',text:'Applying your inbox categories'},
+  {icon:'🔍',text:'Personalizing AI preferences'},
+  {icon:'🔥',text:'Setting up your streak'},
+  {icon:'✨',text:'Activating AI summaries'},
+  {icon:'🛡️',text:'Configuring spam filters'},
+  {icon:'📱',text:'Syncing across your devices'}
+];
+function runBuild(){
+  var el=document.getElementById('build-items');el.innerHTML='';
+  buildSteps.forEach(function(s,i){
+    var d=document.createElement('div');d.className='build-item';d.id='bi'+i;
+    d.innerHTML='<span class="bi-icon">'+s.icon+'</span><span class="bi-text">'+s.text+'</span><span id="bic'+i+'" style="font-size:14px;color:#ccc;">•</span>';
+    el.appendChild(d);
+  });
+  var i=0;
+  function next(){
+    if(i>=buildSteps.length){
+      document.getElementById('build-bar').style.width='100%';
+      document.getElementById('build-status').textContent='All done! ✨';
+      setTimeout(function(){goTo('s7');},700);return;
+    }
+    var item=document.getElementById('bi'+i);
+    item.classList.add('done');
+    var chk=document.getElementById('bic'+i);
+    if(chk){chk.textContent='✓';chk.style.color='#16A34A';}
+    document.getElementById('build-bar').style.width=Math.round(((i+1)/buildSteps.length)*100)+'%';
+    document.getElementById('build-status').textContent=buildSteps[i].text+'...';
+    sound('sel');i++;
+    setTimeout(next,550);
+  }
+  setTimeout(next,400);
+}
+
+var orbitEmails=[
+  {s:"SoFi",ad:true,pre:"Take the first step toward life after student debt. Refi...",chip:"Read more",chipNeutral:true,t:""},
+  {s:"Southwest Airlines",pre:"You're ready to check in to your flight to Manchester.",chip:"Check in  ✈",t:"12m",unread:true},
+  {s:"Silver Spring Smiles",pre:"Your dental appointment on Monday, Jun 11 at 10:20 AM is canceled as the doctor won't be in.",t:"34m",unread:true},
+  {s:"Melissa Reinart",pre:"OpenTable has sent you a verification code to confirm your email for reservation.",chip:"542 771  📋",t:"5h",unread:true},
+  {s:"noreply",pre:"Next step: Create a patient account with Silver Spring Smiles. Create a patient account with Silver Spring Smiles.",t:"2h"},
+  {s:"Quince",pre:"New arrivals for you, your home, and him. Get them while they're here.",t:"5h"},
+  {s:"MoMA Design Store",pre:"Save up to $40 in our end-of-season sale.",t:"1d"},
+  {s:"Brackett, Me, Little, Me",pre:"Your weekly digest is ready. 3 new updates from your favorite creators.",t:"1d",starred:true}
+];
+function buildInbox(){
+  var list=document.getElementById('oi-list');list.innerHTML='';
+  var catEmails=[];
+  S.cats.forEach(function(cat){if(emailsByCategory[cat])catEmails=catEmails.concat(emailsByCategory[cat]);});
+  var starSvg='<svg viewBox="0 0 16 16" fill="none"><path d="M8 1.5l1.85 3.75L14 5.9l-3 2.92.71 4.13L8 10.94l-3.71 2.01.71-4.13-3-2.92 4.15-.65L8 1.5z" stroke="rgba(29,29,31,0.3)" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+  var starFilledSvg='<svg viewBox="0 0 16 16" fill="none"><path d="M8 1.5l1.85 3.75L14 5.9l-3 2.92.71 4.13L8 10.94l-3.71 2.01.71-4.13-3-2.92 4.15-.65L8 1.5z" fill="#F59E0B" stroke="#F59E0B" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+  var emails=orbitEmails.slice();
+  if(catEmails.length>0){
+    var extra=catEmails.map(function(e){return{s:e.s,pre:e.pre,t:e.t,unread:true};});
+    emails=emails.concat(extra);
+  }
+  emails.forEach(function(e,i){
+    if(e.ad){
+      var ad=document.createElement('div');
+      ad.className='oi-ad';
+      ad.style.animation='stagger 0.3s ease both';
+      ad.style.animationDelay=(i*0.05)+'s';
+      ad.innerHTML='<div class="oi-ad-label"><b>'+e.s+'</b> <span>· Ad</span></div><div class="oi-ad-preview">'+e.pre+'</div>'+(e.chip?'<div class="oi-chip'+(e.chipNeutral?' oi-chip-neutral':'')+'">'+e.chip+'</div>':'');
+      list.appendChild(ad);
+    } else {
+      var row=document.createElement('div');
+      row.className='oi-row';
+      row.style.animationDelay=(i*0.05)+'s';
+      row.innerHTML=(e.unread?'<div class="oi-dot"></div>':'')+
+        '<div class="oi-body"><div class="oi-row-top"><span class="oi-sender">'+e.s+'</span><div class="oi-meta"><span class="oi-time">'+e.t+'</span><div class="oi-star">'+(e.starred?starFilledSvg:starSvg)+'</div></div></div><div class="oi-preview">'+e.pre+'</div>'+(e.chip?'<div class="oi-row-chip"><div class="oi-chip">'+e.chip+'</div></div>':'')+'</div>';
+      list.appendChild(row);
+    }
+  });
+  // Tabs already show static counts matching the Figma design
+}
+
+function resetAll(){
+  S={cats:[],deepQs:[],deepAnswers:{},connected:[]};
+  msgTimers.forEach(function(t){clearInterval(t);});msgTimers=[];
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
+  document.querySelectorAll('.cat-card,.time-card').forEach(function(c){c.classList.remove('sel');});
+  ['gmail','outlook'].forEach(function(t){
+    var bc=document.getElementById('bc-'+t),ba=document.getElementById('ba-'+t);
+    if(bc)bc.classList.remove('conn');
+    if(ba){ba.textContent='Connect →';ba.className='bya nc';}
+  });
+  ['btn2','btn3','btn4','btn5'].forEach(function(id){var b=document.getElementById(id);if(b)b.disabled=true;});
+  document.getElementById('flip-wrap').innerHTML='';
+  document.getElementById('notif-modal').style.display='none';
+  var tt=document.getElementById('trans-temp');if(tt)tt.remove();
+  document.getElementById('s1').classList.add('active');
+  startMsg(0,'pm1');
+}
+
+startMsg(0,'pm1');
+
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
+</script>
+</body>
+</html>
